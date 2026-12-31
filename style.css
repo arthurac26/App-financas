@@ -93,6 +93,5 @@ fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2
 /* filtros e duplicar */
 details{background:var(--s);border:1px solid var(--borda);border-radius:18px;padding:12px}summary{cursor:pointer}
 details[open]{display:grid;gap:10px}details .grid{margin-top:10px}details label{display:grid;gap:4px;color:var(--m);min-width:0}details .chave{display:flex;margin:10px 0}details button{width:100%}
-.linha{display:flex;align-items:center;gap:6px}.linha .item{flex:1;min-width:0}
-.dup{flex:none;width:40px;height:40px;padding:0;border-radius:50%}
 details .grid label:has([type=date]){grid-column:1/-1}
+main>.grid label{display:grid;gap:4px;color:var(--m)}
