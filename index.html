@@ -4,7 +4,7 @@
 <title>Finanças</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
-<form id="login" hidden><h1>Finanças</h1><input id="em" type="email" placeholder="E-mail" required><input id="pw" type="password" placeholder="Senha" required><button class="pri">Entrar</button><p id="erro"></p></form>
+<form id="login" hidden><h1>Finanças</h1><input id="em" type="email" placeholder="E-mail" required><input id="pw" type="password" placeholder="Senha" required><input id="pw2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden disabled><button class="pri" id="entrar">Entrar</button><button type="button" id="modo">Criar conta</button><button type="button" id="esqueci">Esqueci a senha</button><p id="erro" role="alert"></p></form>
 <div id="app" hidden><header><button id="abre" aria-label="Abrir menu"></button><button id="ant" aria-label="Período anterior"></button><b id="per"></b><button id="prox" aria-label="Próximo período"></button><button id="olho">Ocultar</button></header>
 <main id="tela"></main><button id="mais" aria-label="Adicionar"></button><div id="fundo"></div><aside id="menu"><h2>Finanças</h2><nav id="nav"></nav><button id="tema"></button></aside></div>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>

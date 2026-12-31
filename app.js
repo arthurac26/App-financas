@@ -165,8 +165,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(confirm(`Copiar ${novos.length} gasto(s) fixo(s) para o mês atual?`))novos.forEach(({id,...o})=>{const d=D(o.data);const n=dia(d.getFullYear(),d.getMonth()+1,d.getDate());ref.collection('itens').add({...o,data:iso(n)}).catch(erro)})}
  else if(b.id==='bkp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({cfg,itens})],{type:'application/json'}));l.download=`financas-${iso(new Date())}.json`;l.click()}});
 document.addEventListener('submit',e=>{if(e.target.id!=='aj')return;e.preventDefault();const n={...cfg,metasCat:{},metasLugar:{}};e.target.querySelectorAll('input').forEach(i=>{const m=i.dataset.m;if(!m)n[i.name]=num(i.value);else if(num(i.value))n[m][i.name]=num(i.value)});cfg=n;ref.set(cfg).catch(erro);off=0;aba='Painel';render()});
-$('#login').onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($('#em').value,$('#pw').value).catch(()=>$('#erro').textContent='Não entrou. Confira e-mail, senha e internet.')};
-auth.onAuthStateChanged(u=>{$('#login').hidden=!!u;$('#app').hidden=!u;parar.forEach(f=>f());parar=[];itens=[];if(!u){$('#tela').innerHTML='';return}
+let cadastro=false;
+const ERROS={'auth/email-already-in-use':'Esse e-mail já tem conta. Toque em "Já tenho conta".','auth/weak-password':'A senha precisa de pelo menos 6 caracteres.','auth/invalid-email':'E-mail inválido.','auth/network-request-failed':'Sem internet.','auth/admin-restricted-operation':'O cadastro está desativado no Firebase.','auth/operation-not-allowed':'O cadastro está desativado no Firebase.'};
+const falhou=e=>$('#erro').textContent=ERROS[e.code]||(cadastro?'Não foi possível criar a conta. Tente de novo.':'Não entrou. Confira e-mail e senha.');
+$('#modo').onclick=()=>{cadastro=!cadastro;const p=$('#pw2');p.hidden=p.disabled=!cadastro;p.required=cadastro;$('#entrar').textContent=cadastro?'Criar minha conta':'Entrar';$('#modo').textContent=cadastro?'Já tenho conta':'Criar conta';$('#esqueci').hidden=cadastro;$('#erro').textContent=''};
+$('#esqueci').onclick=()=>{const em=$('#em').value.trim();if(!em)return $('#erro').textContent='Digite seu e-mail acima.';auth.sendPasswordResetEmail(em).then(()=>$('#erro').textContent='Se houver conta, o link foi enviado para o e-mail.').catch(falhou)};
+$('#login').onsubmit=e=>{e.preventDefault();$('#erro').textContent='';const em=$('#em').value.trim(),pw=$('#pw').value;
+ if(cadastro&&pw!==$('#pw2').value)return $('#erro').textContent='As senhas não são iguais.';
+ auth[cadastro?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](em,pw).catch(falhou)};
+auth.onAuthStateChanged(u=>{$('#login').hidden=!!u;$('#app').hidden=!u;parar.forEach(f=>f());parar=[];itens=[];cfg={virada:6,salario:5,limite:0,meta:0,banco:0,dinheiro:0};off=0;aba='Painel';lista='gasto';F=semFiltro();$('#login').reset();$('#dlg').close();if(cadastro)$('#modo').click();if(!u){$('#tela').innerHTML='';return}
  ref=db.doc('usuarios/'+u.uid);const falha=e=>alert('Sem acesso aos dados: confira as regras do Firestore. '+e.code);
  parar=[ref.onSnapshot(s=>{Object.assign(cfg,s.data());render()},falha),ref.collection('itens').onSnapshot(s=>{itens=s.docs.map(d=>({id:d.id,...d.data()}));render()},falha)]});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
