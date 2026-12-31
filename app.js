@@ -90,7 +90,7 @@ Painel(){const [a,b]=periodo(off),g=de('gasto'),gn=de('ganho'),total=dias(a,b),h
  let ac=0;const diario=[...Array(total)].map((_,i)=>{const d=new Date(a);d.setDate(d.getDate()+i);return[br(d),soma(g.filter(x=>x.data===iso(d)))]});
  const acum=diario.slice(0,n).map(([d,v])=>[d,ac+=v]);
  return`<div class="grid">${`<div class="card hero"><small>Ainda posso gastar</small><strong>${R(resta)}</strong><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div><small>${R(soma(g))} de ${R(lim)} (${pct.toFixed(0)}%). ${resta>0&&!off?R(resta/(total-n+1))+' por dia':''}</small></div>`}
- ${contas().map(c=>card(icone(c)+' '+esc(c.nome),R(saldoEm(c))+real(c))).join('')}${card('Total disponível',R(contas().reduce((t,c)=>t+saldoEm(c),0)))}${card('Investido',R(investido()))}
+ ${contas().map(c=>card(icone(c)+' '+esc(c.nome),R(saldoEm(c))+real(c))).join('')}${card('Total disponível',R(contas().reduce((t,c)=>t+saldoEm(c),0)))}${cardInv()}
  ${card('Gastos do período',R(soma(g))+`<small>${pct.toFixed(0)}% do limite</small>`)}${card('Limite',R(lim))}${card('Média por dia',R(gasto/n))}${card('Projeção no fim',R(proj)+(lim&&proj>lim?'<small>acima do limite</small>':''))}
  ${card('Ganhos',R(soma(gn)))}${card('Saldo',R(soma(gn)-soma(g)))}${card('Categoria top',top1(grupo(g,x=>x.cat)))}${card('Lugar top',top1(grupo(g,x=>x.lugar)))}
  ${card('Dia de maior gasto',top1(grupo(g,x=>br(D(x.data)))))}${card('Dia da semana top',top1(grupo(g,x=>SEM[D(x.data).getDay()])))}
@@ -224,3 +224,7 @@ function imagens(ini,fim){const T={gasto:'Gastos',ganho:'Ganhos',inv:'Investimen
  const gr=[];['gasto','ganho','inv'].forEach(t=>[['cat','categoria'],['lugar','lugar']].forEach(([k,n])=>{if(t==='inv'&&k==='lugar')return;const p=grupo(em(t),x=>x[k]);if(!p.length)return;
   gr.push(titulo(`${T[t]} por ${n}`),...p.map(([nome,v],i)=>({h:44,f:(q,x,y)=>{x(nome.slice(0,20),40,y+30);q.fillStyle=cfg.icones?.[norm(nome)]?.[0]||DES[norm(nome)]?.[0]||['#2563eb','#0d9488','#7c3aed','#ea580c'][i%4];q.fillRect(300,y+10,Math.max(4,v/p[0][1]*380),26);x(R(v),860,y+30,22,'#14213d','right')}})))}));
  desenhar('graficos',gr.length?gr:[titulo('Sem lançamentos no período')])}
+
+function cardInv(){const t={};[['inv',1],['rend',1],['resg',-1]].forEach(([tp,k])=>tipo(tp).forEach(x=>{const c=catDe(x)||'Outros';t[c]=(t[c]||0)+k*x.valor}));
+ const l=Object.entries(t).filter(x=>Math.abs(x[1])>.005).sort((a,b)=>b[1]-a[1]);if(+cfg.invIni)l.push(['Saldo inicial',+cfg.invIni]);
+ return`<div class="card cheio"><small>Investido</small><strong>${R(investido())}</strong>${l.map(([c,v])=>`<div class="invl"><span>${iconeDe(c,'Categoria')} ${esc(c)}</span><b>${R(v)}</b></div>`).join('')}</div>`}
