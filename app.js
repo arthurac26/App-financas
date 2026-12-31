@@ -13,7 +13,7 @@ const D=s=>new Date(s+'T00:00'),iso=d=>`${d.getFullYear()}-${String(d.getMonth()
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const soma=a=>a.reduce((t,x)=>t+(+x.valor||0),0),dias=(a,b)=>Math.round((b-a)/864e5);
 const grupo=(a,f)=>Object.entries(a.reduce((o,x)=>{const k=f(x)||'Outros';o[k]=(o[k]||0)+(+x.valor);return o},{})).sort((a,b)=>b[1]-a[1]);
-let itens=[],cfg={virada:6,salario:5,limite:0,meta:0,invIni:0,banco:0,dinheiro:0},off=0,aba='Painel',lista='gasto',ano=new Date().getFullYear(),ref,graficos=[],fila=[],parar=[];
+let itens=[],cfg={virada:6,salario:5,limite:0,meta:0,banco:0,dinheiro:0},off=0,aba='Painel',lista='gasto',ano=new Date().getFullYear(),ref,graficos=[],fila=[],parar=[];
 const periodo=(o=0,d=new Date())=>{const y=d.getFullYear(),m=d.getMonth(),k=m-(d.getDate()<dia(y,m,cfg.virada).getDate()?1:0)+o;return[dia(y,k,cfg.virada),dia(y,k+1,cfg.virada)]};
 const contas=()=>cfg.contas||[{id:'Banco',nome:'Banco',saldo:cfg.banco},{id:'Dinheiro',nome:'Dinheiro físico',saldo:cfg.dinheiro}];
 const conta=id=>contas().find(c=>c.id===id);
@@ -35,7 +35,7 @@ const PAD={Categoria:['#64748b','M3 3h8l10 10-8 8L3 11zM7.500 7.500h.01'],Lugar:
 const iconeDe=(v,tipo)=>{if(!v)return'<i></i>';const c=cfg.icones?.[norm(v)],[f,p]=c?[c[0],(DES[c[1]]||PAD[tipo]||PAD.Categoria)[1]]:DES[norm(v)]||PAD[tipo]||PAD.Categoria;return`<img class="ic" alt="${tipo}: ${esc(v)}" title="${esc(v)}" src="${esc(padrao(p,f))}">`};
 const catDe=x=>x.cat||itens.find(i=>i.t==='inv'&&i.nome===x.nome)?.cat;
 const linhas=a=>a.map(x=>`<button class="card item lanc" data-id="${x.id}">${iconeDe(catDe(x),'Categoria')}<span>${esc(x.nome)} <small>${br(D(x.data))}${pg(x)?'':' <em>a '+(x.t==='ganho'?'receber':'pagar')+'</em>'}</small></span>${iconeDe(x.lugar,'Lugar')}<b>${R(x.valor)}</b>${x.como?icone(conta(x.como)):'<i></i>'}</button>`).join('')||'<p>Nada encontrado. Limpe os filtros ou toque em + para adicionar.</p>';
-const investido=()=>(+cfg.invIni||0)+soma(tipo('inv'))+soma(tipo('rend'))-soma(tipo('resg'));
+const investido=()=>Object.values(cfg.invAj||{}).reduce((a,v)=>a+v,0)+soma(tipo('inv'))+soma(tipo('rend'))-soma(tipo('resg'));
 const saldoEm=(c,ate=new Date())=>+(c.saldo||0)+[['ganho',1],['gasto',-1],['inv',-1],['resg',1]].reduce((s,[t,k])=>s+k*soma(tipo(t).filter(x=>x.como===c.id&&D(x.data)<=ate)),0);
 const top1=p=>p[0]?`${esc(p[0][0])}<small>${R(p[0][1])}</small>`:'—';
 
@@ -125,7 +125,7 @@ Ano(){const doAno=t=>tipo(t).filter(x=>periodo(0,D(x.data))[0].getFullYear()===a
  ${graf('Dinheiro nas contas no fim de cada mês',acum,'line')}
  ${graf('Total de gastos por ano',grupo(tipo('gasto'),x=>periodo(0,D(x.data))[0].getFullYear()).sort())}`},
 Pagamentos(){const g=de('gasto');return`<h2>Formas de pagamento</h2><div class="lista">${contas().map(c=>`<button class="card item" data-conta="${esc(c.id)}"><span>${icone(c)} ${esc(c.nome)}<small>Gasto no período: ${R(soma(g.filter(x=>x.como===c.id)))}. Toque para editar ou excluir</small></span><b>${R(saldoEm(c))}</b></button>`).join('')}</div><button class="pri" data-conta="">Adicionar forma de pagamento</button>`},
-Ajustes(){const n={virada:'Dia em que o mês vira (1 a 31)',salario:'Dia do salário (1 a 31)',limite:'Limite de gastos do mês',meta:'Meta de investimento',invIni:'Saldo inicial investido'};
+Ajustes(){const n={virada:'Dia em que o mês vira (1 a 31)',salario:'Dia do salário (1 a 31)',limite:'Limite de gastos do mês',meta:'Meta de investimento'};
  const metas=(t,col,k)=>`<h2>${t}</h2>${[...new Set([...opcoes('gasto',col),...tipo('gasto').map(x=>x[col])])].filter(Boolean).map(v=>`<label>${esc(v)}<input data-m="${k}" name="${esc(v)}" class="din" inputmode="decimal" placeholder="Sem limite" value="${cfg[k]?.[v]?cent(cfg[k][v]):''}"></label>`).join('')}`;
  return`<form id="aj" class="lista">${Object.keys(n).map(k=>`<label>${n[k]}<input name="${k}" ${k==='virada'||k==='salario'?`type="number" min="1" max="31" value="${cfg[k]}"`:`class="din" inputmode="decimal" value="${cent(cfg[k])}"`} required></label>`).join('')}${metas('Limite por categoria','cat','metasCat')}${metas('Limite por lugar','lugar','metasLugar')}<button class="pri">Salvar ajustes</button></form><button id="fix">Copiar gastos fixos do mês passado</button><button id="bkp">Baixar cópia dos dados</button><button id="sair">Sair da conta</button>`}};
 
@@ -158,7 +158,7 @@ function editar(x={},t=x.t||(aba==='Lançamentos'?lista:'gasto')){
   todos.forEach(y=>ref.collection('itens').doc(y.id).delete().catch(erro));$('#dlg').close()};
  if(!$('#dlg').open)$('#dlg').showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.k)marcar(d.k,+d.n);else if(d.g)editarCat(d.g,d.v);else if(b.id==='rel')relatorio();else if(b.id==='dedup'){if(confirm('Apagar as parcelas repetidas?'))parcelas().flatMap(p=>p.dup).forEach(x=>ref.collection('itens').doc(x.id).delete().catch(erro))}else if('conta' in d)editarConta(d.conta);else if(b.id==='tema')tema(document.documentElement.dataset.tema==='claro'?'escuro':'claro');else if(b.id==='abre')document.body.classList.add('menu');else if(d.aba){aba=d.aba;document.body.classList.remove('menu');render();scrollTo(0,0)}else if(d.p){filtro=d.p;render()}else if(b.id==='limpa'){F=semFiltro();render()}else if(d.l){F={...semFiltro(),ord:F.ord};lista=d.l;render()}else if(d.ano){ano+=+d.ano;render()}else if(d.id)editar(itens.find(x=>x.id===d.id));
+ if(d.k)marcar(d.k,+d.n);else if(d.g)editarCat(d.g,d.v);else if(b.id==='ajinv')ajustarInv();else if(b.id==='rel')relatorio();else if(b.id==='dedup'){if(confirm('Apagar as parcelas repetidas?'))parcelas().flatMap(p=>p.dup).forEach(x=>ref.collection('itens').doc(x.id).delete().catch(erro))}else if('conta' in d)editarConta(d.conta);else if(b.id==='tema')tema(document.documentElement.dataset.tema==='claro'?'escuro':'claro');else if(b.id==='abre')document.body.classList.add('menu');else if(d.aba){aba=d.aba;document.body.classList.remove('menu');render();scrollTo(0,0)}else if(d.p){filtro=d.p;render()}else if(b.id==='limpa'){F=semFiltro();render()}else if(d.l){F={...semFiltro(),ord:F.ord};lista=d.l;render()}else if(d.ano){ano+=+d.ano;render()}else if(d.id)editar(itens.find(x=>x.id===d.id));
  else if(b.id==='ant'){off--;render()}else if(b.id==='prox'){off++;render()}else if(b.id==='mais')editar();else if(b.id==='sair')auth.signOut();
  else if(b.id==='olho')b.textContent=document.body.classList.toggle('oculto')?'Mostrar':'Ocultar';
  else if(b.id==='fix'){const atual=de('gasto',periodo(0)),novos=de('gasto',periodo(-1)).filter(x=>x.fixo==='Sim'&&x.parc!=='Sim'&&!atual.some(y=>y.nome===x.nome));
@@ -202,6 +202,7 @@ function editarCat(g,v){const[rot,col,ts]=GRUPOS[g],atual=cfg.icones?.[norm(v)]|
  const f=$('#frm'),prev=()=>{const p=$('#prev');if(p)p.src=padrao(DES[f.des.value][1],f.cor.value)};f.oninput=prev;prev();
  const grava=novo=>{const l=nomes(g).filter(n=>n!==v);if(novo)l.push(novo);cfg.listas={...cfg.listas,[g]:l};
   if(v&&novo!==v)itens.filter(x=>ts.includes(x.t)&&x[col]===v).forEach(x=>ref.collection('itens').doc(x.id).update({[col]:novo}).catch(erro));
+  if(g==='inv'&&v&&novo!==v&&cfg.invAj?.[v]){const k=novo||'Outros';cfg.invAj[k]=(cfg.invAj[k]||0)+cfg.invAj[v];delete cfg.invAj[v]}
   ref.set(cfg).catch(erro);f.oninput=null;$('#dlg').close();render()};
  f.onsubmit=e=>{e.preventDefault();const n=f.nome.value.trim();if(!n)return;cfg.icones={...cfg.icones,[norm(n)]:[f.cor.value,f.des.value]};grava(n)};
  $('#fecha').onclick=()=>$('#dlg').close();
@@ -225,6 +226,11 @@ function imagens(ini,fim){const T={gasto:'Gastos',ganho:'Ganhos',inv:'Investimen
   gr.push(titulo(`${T[t]} por ${n}`),...p.map(([nome,v],i)=>({h:44,f:(q,x,y)=>{x(nome.slice(0,20),40,y+30);q.fillStyle=cfg.icones?.[norm(nome)]?.[0]||DES[norm(nome)]?.[0]||['#2563eb','#0d9488','#7c3aed','#ea580c'][i%4];q.fillRect(300,y+10,Math.max(4,v/p[0][1]*380),26);x(R(v),860,y+30,22,'#14213d','right')}})))}));
  desenhar('graficos',gr.length?gr:[titulo('Sem lançamentos no período')])}
 
-function cardInv(){const t={};[['inv',1],['rend',1],['resg',-1]].forEach(([tp,k])=>tipo(tp).forEach(x=>{const c=catDe(x)||'Outros';t[c]=(t[c]||0)+k*x.valor}));
- const l=Object.entries(t).filter(x=>Math.abs(x[1])>.005).sort((a,b)=>b[1]-a[1]);if(+cfg.invIni)l.push(['Saldo inicial',+cfg.invIni]);
- return`<div class="card cheio"><small>Investido</small><strong>${R(investido())}</strong>${l.map(([c,v])=>`<div class="invl"><span>${iconeDe(c,'Categoria')} ${esc(c)}</span><b>${R(v)}</b></div>`).join('')}</div>`}
+function baseInv(){const t={};[['inv',1],['rend',1],['resg',-1]].forEach(([tp,k])=>tipo(tp).forEach(x=>{const c=catDe(x)||'Outros';t[c]=(t[c]||0)+k*x.valor}));return t}
+function totaisInv(){const t=baseInv();Object.entries(cfg.invAj||{}).forEach(([c,v])=>t[c]=(t[c]||0)+v);return t}
+function cardInv(){const l=Object.entries(totaisInv()).filter(x=>Math.abs(x[1])>.005).sort((a,b)=>b[1]-a[1]);
+ return`<button class="card inv" id="ajinv" aria-label="Ajustar valores investidos"><small>Investido</small><strong>${R(investido())}</strong>${l.map(([c,v])=>`<span class="invl"><span>${esc(c)}</span><span>${R(v)}</span></span>`).join('')}</button>`}
+function ajustarInv(){const b=baseInv(),t=totaisInv(),l=[...new Set([...nomes('inv'),...Object.keys(t)])];
+ $('#frm').innerHTML=`<h2>Quanto tem em cada um</h2>${l.map((c,i)=>`<label>${esc(c)}<input name="v${i}" class="din" inputmode="decimal" value="${cent(t[c])}"></label>`).join('')}<button class="pri">Salvar</button><button type="button" id="fecha">Cancelar</button>`;
+ $('#frm').onsubmit=e=>{e.preventDefault();const aj={};l.forEach((c,i)=>{const d=Math.round((num(e.target['v'+i].value)-(b[c]||0))*100)/100;if(d)aj[c]=d});cfg.invAj=aj;ref.set(cfg).catch(erro);$('#dlg').close();render();aviso('Valores ajustados')};
+ $('#fecha').onclick=()=>$('#dlg').close();$('#dlg').showModal()}

@@ -107,4 +107,4 @@ html:not([data-tema=claro]){background:radial-gradient(circle at 10% 10%,#1e3a8a
 .lanc>b{text-align:center}.lanc small{display:inline!important}em{color:#c62828;font-style:normal}
 .card>.item{background:none;border:0;padding:0;color:inherit}.card .chips{margin-top:8px}.quebra{flex-wrap:wrap}
 .aviso{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:#14213d;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px}
-.cheio{grid-column:1/-1}.invl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:8px;margin-top:8px;border-top:1px solid #2563eb26}.invl span{min-width:0;overflow-wrap:anywhere}
+.card.inv{text-align:left;display:block;width:100%}.invl{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px;font-size:11px;margin-top:3px;color:var(--m)}.invl>span{min-width:0;overflow-wrap:anywhere}
