@@ -108,3 +108,8 @@ html:not([data-tema=claro]){background:radial-gradient(circle at 10% 10%,#1e3a8a
 .card>.item{background:none;border:0;padding:0;color:inherit}.card .chips{margin-top:8px}.quebra{flex-wrap:wrap}
 .aviso{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:#14213d;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px}
 .card.inv{text-align:left;display:block;width:100%}.invl{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px;font-size:11px;margin-top:3px;color:var(--m)}.invl>span{min-width:0;overflow-wrap:anywhere}
+
+/* fundo em camada fixa: background-attachment:fixed falha em vários celulares */
+html,html[data-tema]{background:var(--bg)}
+body::after{content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(circle at 10% 10%,#1e3a8a,transparent 45%),radial-gradient(circle at 90% 70%,#155e75,transparent 45%),var(--bg)}
+html[data-tema=claro] body::after{background:linear-gradient(160deg,#fff,#e5eeff 45%,#c9dcff)}
