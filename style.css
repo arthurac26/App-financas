@@ -22,3 +22,8 @@ dialog{border:0;border-radius:20px;background:var(--bg);color:var(--t);width:min
 #frm{display:grid;gap:9px}label{display:grid;gap:4px;color:var(--m)}label>*{color:var(--t)}
 .oculto .card strong,.oculto .item b{filter:blur(8px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+:root[data-tema=claro]{--bg:#f5f3fc;--s:#fff;--t:#1d1930;--m:#615c78;color-scheme:light}:root{color-scheme:dark}
+.ic{width:22px;height:22px;border-radius:6px;vertical-align:middle;object-fit:cover}
+.op{display:flex;align-items:center;gap:6px;white-space:nowrap;background:var(--s);border-radius:12px;padding:8px 10px}
+dialog input,dialog select{max-width:100%}.rola{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid #8884}th:first-child,td:first-child{text-align:left}
+.oculto td:not(:first-child){filter:blur(6px)}
