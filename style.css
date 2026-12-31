@@ -89,3 +89,10 @@ dialog{width:min(94vw,420px);max-width:94vw;max-height:90vh;max-height:90dvh;pad
 .chave input::after{content:"";position:absolute;width:22px;height:22px;top:3px;left:3px;border-radius:50%;background:#fff;transition:.2s}
 .chave input:checked{background:#2563eb}.chave input:checked::after{left:25px}
 fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}fieldset small{grid-column:1/-1;color:var(--m)}
+
+/* filtros e duplicar */
+details{background:var(--s);border:1px solid var(--borda);border-radius:18px;padding:12px}summary{cursor:pointer}
+details[open]{display:grid;gap:10px}details .grid{margin-top:10px}details label{display:grid;gap:4px;color:var(--m);min-width:0}details .chave{display:flex;margin:10px 0}details button{width:100%}
+.linha{display:flex;align-items:center;gap:6px}.linha .item{flex:1;min-width:0}
+.dup{flex:none;width:40px;height:40px;padding:0;border-radius:50%}
+details .grid label:has([type=date]){grid-column:1/-1}
