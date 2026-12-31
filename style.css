@@ -95,3 +95,6 @@ details{background:var(--s);border:1px solid var(--borda);border-radius:18px;pad
 details[open]{display:grid;gap:10px}details .grid{margin-top:10px}details label{display:grid;gap:4px;color:var(--m);min-width:0}details .chave{display:flex;margin:10px 0}details button{width:100%}
 details .grid label:has([type=date]){grid-column:1/-1}
 main>.grid label{display:grid;gap:4px;color:var(--m)}
+/* lançamentos: cada ícone na sua coluna */
+.item.lanc{display:grid;grid-template-columns:26px minmax(0,1fr) 26px 6.4em 26px;align-items:center;column-gap:7px}
+.lanc>b{text-align:right}
