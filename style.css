@@ -98,3 +98,12 @@ main>.grid label{display:grid;gap:4px;color:var(--m)}
 /* lançamentos: cada ícone na sua coluna */
 .item.lanc{display:grid;grid-template-columns:26px minmax(0,1fr) 26px 6.4em 26px;align-items:center;column-gap:7px}
 .lanc>b{text-align:right}
+
+/* liquid glass */
+.card:not(.hero),:root[data-tema=claro] .card:not(.hero){background:linear-gradient(135deg,#ffffffd9,#dbeafe99);border:1px solid #ffffffb0}
+.card,.card:not(.hero){backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);box-shadow:var(--sombra),inset 0 1px 1px #fff,inset 0 -8px 20px #ffffff30}
+.hero{box-shadow:var(--sombra),inset 0 1px 1px #ffffff90,inset 0 0 24px #ffffff30}
+html:not([data-tema=claro]){background:radial-gradient(circle at 10% 10%,#1e3a8a,transparent 45%),radial-gradient(circle at 90% 70%,#155e75,transparent 45%),var(--bg) fixed}
+.lanc>b{text-align:center}.lanc small{display:inline!important}em{color:#c62828;font-style:normal}
+.card>.item{background:none;border:0;padding:0;color:inherit}.card .chips{margin-top:8px}.quebra{flex-wrap:wrap}
+.aviso{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:#14213d;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px}
