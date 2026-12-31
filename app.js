@@ -87,7 +87,7 @@ function editar(x={},t=x.t||(aba==='Lançamentos'?lista:'gasto')){
  if(x.id)$('#del').onclick=()=>{if(confirm('Excluir este lançamento?')){ref.collection('itens').doc(x.id).delete().catch(erro);$('#dlg').close()}};
  if(!$('#dlg').open)$('#dlg').showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('conta' in d)editarConta(d.conta);else if(b.id==='tema')tema(document.documentElement.dataset.tema==='claro'?'escuro':'claro');else if(d.aba){aba=d.aba;render()}else if(d.l){lista=d.l;render()}else if(d.ano){ano+=+d.ano;render()}else if(d.id)editar(itens.find(x=>x.id===d.id));
+ if('conta' in d)editarConta(d.conta);else if(b.id==='tema')tema(document.documentElement.dataset.tema==='claro'?'escuro':'claro');else if(b.id==='abre')document.body.classList.add('menu');else if(d.aba){aba=d.aba;document.body.classList.remove('menu');render();scrollTo(0,0)}else if(d.l){lista=d.l;render()}else if(d.ano){ano+=+d.ano;render()}else if(d.id)editar(itens.find(x=>x.id===d.id));
  else if(b.id==='ant'){off--;render()}else if(b.id==='prox'){off++;render()}else if(b.id==='mais')editar();else if(b.id==='sair')auth.signOut();
  else if(b.id==='olho')b.textContent=document.body.classList.toggle('oculto')?'Mostrar':'Ocultar';
  else if(b.id==='fix'){const atual=de('gasto',periodo(0)),novos=de('gasto',periodo(-1)).filter(x=>x.fixo==='Sim'&&!atual.some(y=>y.nome===x.nome));
@@ -99,7 +99,7 @@ auth.onAuthStateChanged(u=>{$('#login').hidden=!!u;$('#app').hidden=!u;parar.for
  ref=db.doc('usuarios/'+u.uid);const falha=e=>alert('Sem acesso aos dados: confira as regras do Firestore. '+e.code);
  parar=[ref.onSnapshot(s=>{Object.assign(cfg,s.data());render()},falha),ref.collection('itens').onSnapshot(s=>{itens=s.docs.map(d=>({id:d.id,...d.data()}));render()},falha)]});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-function tema(t){document.documentElement.dataset.tema=t;try{localStorage.tema=t}catch{}$('#tema').textContent=t==='claro'?'🌙':'☀️';$('meta[name=theme-color]').content=t==='claro'?'#f5f3fc':'#14111f';if(!$('#app').hidden)render()}
+function tema(t){document.documentElement.dataset.tema=t;try{localStorage.tema=t}catch{}$('#tema').textContent=t==='claro'?'🌙 Modo escuro':'☀️ Modo claro';$('meta[name=theme-color]').content=t==='claro'?'#ede4ff':'#14111f';if(!$('#app').hidden)render()}
 let salvo;try{salvo=localStorage.tema}catch{}tema(salvo||'escuro');
 function editarConta(id){const c=conta(id);
  $('#frm').innerHTML=`<label>Nome<input name="nome" maxlength="30" value="${esc(c?.nome)}" required></label><label>Saldo inicial<input name="saldo" type="number" step="0.01" value="${+c?.saldo||0}" required></label><label>Imagem do ícone<input name="img" type="file" accept="image/*"></label><button class="pri">Salvar conta</button>${c?'<button type="button" id="del">Excluir conta</button>':''}<button type="button" id="fecha">Cancelar</button>`;
@@ -110,3 +110,5 @@ function editarConta(id){const c=conta(id);
  $('#fecha').onclick=()=>$('#dlg').close();
  if(c)$('#del').onclick=()=>{if(contas().length<2||itens.some(x=>x.como===id))return alert('Esta conta tem lançamentos ou é a única. Não dá para excluir.');if(confirm('Excluir esta conta?')){grava(contas().filter(y=>y.id!==id));$('#dlg').close()}};
  $('#dlg').showModal()}
+$('#fundo').onclick=()=>document.body.classList.remove('menu');
+$('#ceu').innerHTML=Array.from({length:36},()=>`<i style="left:${Math.random()*96}%;top:${Math.random()*96}%;font-size:${8+Math.random()*18}px;animation-delay:-${Math.random()*4}s">✦</i>`).join('');
