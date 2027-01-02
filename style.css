@@ -121,3 +121,12 @@ html[data-tema=claro] body::after{background:linear-gradient(160deg,#fff,#e5eeff
 .oculto .cal em,.oculto .sub b{filter:blur(5px)}
 .sub td{text-align:left;white-space:normal}.sub div{display:flex;align-items:center;gap:6px}.sub span{flex:1;min-width:0;overflow-wrap:anywhere}.sub b{white-space:nowrap}.sub button{padding:4px 7px;font-size:11px}
 .card.obs{border-left:5px solid #2563eb}.card.obs.ruim{border-left-color:#c62828}
+
+/* botões dentro dos cartões claros: fundo claro também no modo noturno */
+.card:not(.hero){--s:#fff;--borda:#2563eb40}
+.painel>.card:not(.hero){display:flex;flex-direction:column}.painel>.card:not(.hero)>strong{margin:auto 0;text-align:center;width:100%}
+.painel~.card .mini,.mini{display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;background:none;border:0;border-radius:0;text-align:left}.mini span{flex:1;min-width:0;overflow-wrap:anywhere}.mini span small{display:inline}.mini b{white-space:nowrap}
+.topo,.linha{display:flex;align-items:center;justify-content:space-between;gap:8px}.linha span{flex:1;min-width:0;overflow-wrap:anywhere}
+.vd{padding:3px 8px;font-size:12px}
+.obs i{font-size:24px;font-style:normal}.obs p{margin:6px 0;font-size:13px}.obs small{font-size:11px}
+.oculto .mini b,.oculto .linha span{filter:blur(6px)}
