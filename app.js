@@ -91,7 +91,7 @@ Painel(){const [a,b]=periodo(off),g=de('gasto'),gn=de('ganho'),total=dias(a,b),h
  const acum=diario.slice(0,n).map(([d,v])=>[d,ac+=v]);
  return`<div class="grid painel">${`<div class="card hero"><small>Total disponível</small><strong>${R(contas().reduce((t,c)=>t+saldoEm(c),0))}</strong><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div><small>${R(soma(g))} de ${R(lim)} do limite usados (${pct.toFixed(0)}%)</small></div>`}
  ${contas().map(c=>card(icone(c)+' '+esc(c.nome),R(saldoEm(c))+real(c))).join('')}${card('Ainda posso gastar',R(resta)+(resta>0&&!off?`<small>${R(resta/(total-n+1))} por dia</small>`:''))}${cardInv()}
- ${card('Gastos do período',R(soma(g))+`<small>${pct.toFixed(0)}% do limite</small>`)}<button class="card edlim" id="edlim"><small>Limite do mês ✏️</small><strong>${R(lim)}</strong></button>${card('Média por dia',R(gasto/n))}${card('Projeção no fim',R(proj)+(lim&&proj>lim?'<small>acima do limite</small>':''))}
+ ${card('Gastos do período',R(soma(g))+`<small>${pct.toFixed(0)}% do limite</small>`)}<button class="card edlim" id="edlim"><small>Limite do mês</small><strong>${R(lim)}</strong></button>${card('Média por dia',R(gasto/n))}${card('Projeção no fim',R(proj)+(lim&&proj>lim?'<small>acima do limite</small>':''))}
  ${card('Ganhos',R(soma(gn)))}${card('Saldo',R(soma(gn)-soma(g)))}${card('Categoria que mais gastou',top1(grupo(g,x=>x.cat)))}${card('Lugar que mais gastou',top1(grupo(g,x=>x.lugar)))}
  ${card('Dia de maior gasto',top1(grupo(g,x=>br(D(x.data)))))}${card('Dia da semana que mais gastou',top1(grupo(g,x=>SEM[D(x.data).getDay()])))}
  ${card('Mês passado até este dia',R(ant)+`<small class="pct ${econ<0?'ruim':''}">${econ>=0?'Economizou':'Gastou'} ${R(Math.abs(econ))} a mais</small>`)}${card('Salário em',dias(hoje,sal)+' dias')}</div>
@@ -269,9 +269,9 @@ function ajustarInv(){const b=baseInv(),t=totaisInv(),l=[...new Set([...nomes('i
 var pronto;
 function salvar(){if(!pronto)return alert('Seus dados ainda estão carregando. Confira a internet e salve de novo.');ref.set(cfg).catch(erro)}
 
-function limiteDe(a){const k=Object.keys(cfg.limites||{}).filter(k=>k<=iso(a)).sort().pop();return+(k?cfg.limites[k]:cfg.limite)||0}
+function limiteDe(a){return+(cfg.limites?.[iso(a)]??cfg.limite)||0}
 function editarLimite(){const[a]=periodo(off),f=$('#frm');
- f.innerHTML=`<label>Limite a partir de ${br(a)}/${a.getFullYear()}<input name="lim" class="din" inputmode="decimal" value="${cent(limiteDe(a))}"></label><button class="pri">Salvar</button><button type="button" id="fecha">Cancelar</button>`;
+ f.innerHTML=`<label>Limite só do período que começa em ${br(a)}/${a.getFullYear()}<input name="lim" class="din" inputmode="decimal" value="${cent(limiteDe(a))}"></label><button class="pri">Salvar</button><button type="button" id="fecha">Cancelar</button>`;
  f.onsubmit=e=>{e.preventDefault();cfg.limites={...cfg.limites,[iso(a)]:num(f.lim.value)};salvar();$('#dlg').close();render();aviso('Limite salvo')};
  $('#fecha').onclick=()=>$('#dlg').close();$('#dlg').showModal()}
 function ver(id){const x=itens.find(i=>i.id===id);if(!x)return;const f=$('#frm'),c=contas().find(c=>c.id===x.como);f.onsubmit=null;
