@@ -130,6 +130,6 @@ html[data-tema=claro] body::after{background:linear-gradient(160deg,#fff,#e5eeff
 .obs i{font-size:24px;font-style:normal}.obs p{margin:6px 0;font-size:13px}.obs small{font-size:11px}
 .oculto .mini b,.oculto .linha span{filter:blur(6px)}
 .edlim{text-align:left;display:block;width:100%}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.duo>.card{padding:11px}
-.duo .mini{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:6px;font-size:13px}.duo .mini .ic{width:24px;height:24px}.duo .mini b{grid-column:2}.duo .mini span small{display:block}
 .linha span{text-align:right}.linha span:first-child{text-align:left}
+/* valores centralizados só na altura */
+.painel>.card:not(.hero){display:flex;flex-direction:column;align-items:stretch;text-align:left}.painel>.card:not(.hero)>strong{margin-top:auto}.painel>.card:not(.hero)>:last-child{margin-bottom:auto}
