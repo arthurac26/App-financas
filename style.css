@@ -124,7 +124,6 @@ html[data-tema=claro] body::after{background:linear-gradient(160deg,#fff,#e5eeff
 
 /* botões dentro dos cartões claros: fundo claro também no modo noturno */
 .card:not(.hero){--s:#fff;--borda:#2563eb40}
-.painel>.card:not(.hero){display:flex;flex-direction:column}.painel>.card:not(.hero)>strong{margin:auto 0;text-align:center;width:100%}
 .painel~.card .mini,.mini{display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;background:none;border:0;border-radius:0;text-align:left}.mini span{flex:1;min-width:0;overflow-wrap:anywhere}.mini span small{display:inline}.mini b{white-space:nowrap}
 .topo,.linha{display:flex;align-items:center;justify-content:space-between;gap:8px}.linha span{flex:1;min-width:0;overflow-wrap:anywhere}
 .vd{padding:3px 8px;font-size:12px}
